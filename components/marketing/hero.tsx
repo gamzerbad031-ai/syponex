@@ -1,9 +1,9 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Clock, Headphones } from 'lucide-react'
 import { SpeedLines } from '@/components/brand/brand-logo'
-import { QuickServiceWidget } from '@/components/marketing/quick-service-widget'
 import { useLocale } from '@/components/providers/locale-provider'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -49,7 +49,16 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <QuickServiceWidget />
+        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted lg:aspect-[4/5]">
+          <Image
+            src="/brand/syponex-hero.webp"
+            alt="A woman using her phone"
+            fill
+            preload
+            sizes="(min-width: 1024px) 440px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
+            className="object-cover"
+          />
+        </div>
       </div>
     </section>
   )
