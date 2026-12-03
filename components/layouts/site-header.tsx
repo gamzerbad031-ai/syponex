@@ -114,7 +114,7 @@ export function SiteHeader() {
                     <div className="flex flex-col gap-2">
                       <p className="font-heading text-sm font-semibold text-[#f8fafc]">Building on Syponex?</p>
                       <p className="text-xs leading-relaxed text-[#9aabb8]">
-                        Resell data, automate bulk purchases or integrate our proposed API.
+                        Resell data, automate bulk purchases or integrate our API.
                       </p>
                     </div>
                     <div className="flex flex-col gap-2 text-sm">

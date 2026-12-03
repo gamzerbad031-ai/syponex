@@ -99,7 +99,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             aria-disabled={!available}
             className={cn(buttonVariants({ size: 'xl' }), !available && 'pointer-events-none opacity-50')}
           >
-            {available ? `Buy ${service.name.toLowerCase()}` : 'Coming soon'}
+            {available ? `Buy ${service.name.toLowerCase()}` : 'Temporarily unavailable'}
             <ArrowRight aria-hidden="true" />
           </Link>
           <AvailabilityBadge availability={service.availability} />

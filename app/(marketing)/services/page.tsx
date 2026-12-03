@@ -19,7 +19,7 @@ export default function ServicesPage() {
       />
       <ServicesGrid />
       <section className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-20 sm:px-6 lg:px-8">
-        <h2 className="font-heading text-2xl font-bold tracking-tight">On the roadmap</h2>
+        <h2 className="font-heading text-2xl font-bold tracking-tight">More ways to pay</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {additionalServices.map((service) => (
             <li key={service.name} className="flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3.5">

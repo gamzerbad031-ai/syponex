@@ -1,9 +1,6 @@
 export const locales = [
   { code: 'en', label: 'English', ready: true },
   { code: 'ha', label: 'Hausa', ready: true },
-  { code: 'yo', label: 'Yorùbá', ready: false },
-  { code: 'ig', label: 'Igbo', ready: false },
-  { code: 'pcm', label: 'Nigerian Pidgin', ready: false },
 ] as const
 
 export type LocaleCode = (typeof locales)[number]['code']
@@ -44,5 +41,5 @@ const ha: Messages = {
   'hero.secondary': 'Duba Ayyuka',
 }
 
-export const messages: Record<LocaleCode, Messages> = { en, ha, yo: en, ig: en, pcm: en }
+export const messages: Record<LocaleCode, Messages> = { en, ha }
 export type MessageKey = keyof Messages

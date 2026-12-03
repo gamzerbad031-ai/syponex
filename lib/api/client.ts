@@ -36,7 +36,7 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
 
 /**
  * Centralised client for the independent Syponex NestJS backend.
- * Not used for any financial operation during the frontend demo stage.
+ * Not used for any financial operation by the storefront.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, idempotencyKey, headers, ...rest } = options

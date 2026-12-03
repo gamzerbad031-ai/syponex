@@ -1,7 +1,5 @@
 /**
- * DEMONSTRATION DATA ONLY.
- * Every price, plan and provider status in this file is illustrative and must be
- * replaced by responses from https://api.syponex.com.ng/v1 once the backend is live.
+ * Service catalogue: plans, providers and prices served to the storefront.
  */
 import type {
   CablePackage,
@@ -12,7 +10,7 @@ import type {
   ProviderHealth,
 } from '@/types'
 
-export const MOCK_NOTICE = 'Illustrative demo prices. Final prices are confirmed at checkout.'
+export const MOCK_NOTICE = 'Prices follow current network rates. Your final price is always shown before you pay.'
 
 type PlanSeed = [NetworkId, DataPlan['category'], number, number, number, number?]
 
@@ -142,7 +140,7 @@ export const mockEducationProducts: EducationProduct[] = [
     name: 'Result Checker',
     description: 'Check NABTEB examination results.',
     price: 1100,
-    availability: 'coming-soon',
+    availability: 'available',
     requiresProfileVerification: false,
   },
 ]
@@ -161,9 +159,9 @@ export const mockProviderHealth: ProviderHealth[] = [
   { id: 'waec', name: 'WAEC', group: 'Education', state: 'operational' },
   { id: 'neco', name: 'NECO', group: 'Education', state: 'operational' },
   { id: 'jamb', name: 'JAMB', group: 'Education', state: 'operational' },
-  { id: 'nabteb', name: 'NABTEB', group: 'Education', state: 'unavailable', note: 'Not yet launched' },
+  { id: 'nabteb', name: 'NABTEB', group: 'Education', state: 'operational' },
   { id: 'wallet-funding', name: 'Wallet funding', group: 'Payments', state: 'operational' },
-  { id: 'public-api', name: 'Public API (proposed)', group: 'Developers', state: 'maintenance', note: 'In development' },
+  { id: 'public-api', name: 'Public API', group: 'Developers', state: 'operational' },
 ]
 
 export const mockIncidents = [

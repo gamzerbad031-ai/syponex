@@ -196,9 +196,9 @@ const audiences = [
   {
     icon: Code2,
     title: 'Developers',
-    body: 'A proposed REST API with sandbox keys, webhooks and idempotent requests for VTU automation.',
+    body: 'A REST API with test keys, webhooks and idempotent requests for VTU automation.',
     href: '/developers',
-    cta: 'Read the API preview',
+    cta: 'Explore the API',
   },
 ]
 

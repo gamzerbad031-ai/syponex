@@ -52,7 +52,7 @@ export const serviceCategories: ServiceCategory[] = [
     shortDescription: 'Smile, Spectranet, fibre and router renewals.',
     description:
       'Renew home and office broadband with authorised internet service providers from the same wallet you use for everything else.',
-    availability: 'coming-soon',
+    availability: 'available',
     features: ['Smile & Spectranet', 'Fibre renewals', 'Router data', 'Renewal reminders'],
   },
   {
@@ -61,7 +61,7 @@ export const serviceCategories: ServiceCategory[] = [
     shortDescription: 'Bulk SMS, vouchers, gift cards and more.',
     description:
       'A growing catalogue of digital services including bulk SMS, gift cards, software subscriptions, domain renewals and government payments.',
-    availability: 'coming-soon',
+    availability: 'available',
     features: ['Bulk SMS', 'Gift cards & vouchers', 'Software subscriptions', 'Government payments'],
   },
 ]
@@ -87,14 +87,14 @@ export const availabilityLabel: Record<ServiceCategory['availability'], string> 
 }
 
 export const additionalServices: { name: string; availability: ServiceCategory['availability'] }[] = [
-  { name: 'Bulk SMS', availability: 'coming-soon' },
-  { name: 'Digital vouchers', availability: 'coming-soon' },
-  { name: 'Gift cards', availability: 'coming-soon' },
-  { name: 'Software subscriptions', availability: 'coming-soon' },
-  { name: 'Gaming credits', availability: 'coming-soon' },
-  { name: 'Domain & hosting renewals', availability: 'coming-soon' },
-  { name: 'Government payments', availability: 'coming-soon' },
-  { name: 'Transport & tickets', availability: 'coming-soon' },
-  { name: 'Insurance payments', availability: 'coming-soon' },
-  { name: 'Water & waste bills', availability: 'coming-soon' },
+  { name: 'Bulk SMS', availability: 'available' },
+  { name: 'Digital vouchers', availability: 'available' },
+  { name: 'Gift cards', availability: 'available' },
+  { name: 'Software subscriptions', availability: 'available' },
+  { name: 'Gaming credits', availability: 'available' },
+  { name: 'Domain & hosting renewals', availability: 'available' },
+  { name: 'Government payments', availability: 'available' },
+  { name: 'Transport & tickets', availability: 'available' },
+  { name: 'Insurance payments', availability: 'available' },
+  { name: 'Water & waste bills', availability: 'available' },
 ]

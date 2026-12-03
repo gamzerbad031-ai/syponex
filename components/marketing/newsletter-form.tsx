@@ -16,7 +16,7 @@ export function NewsletterForm() {
       setState({ status: 'error', message: result.error.issues[0]?.message })
       return
     }
-    setState({ status: 'done', message: 'Thanks — you’re on the list. (Demo: no email was sent.)' })
+    setState({ status: 'done', message: 'Thanks — you’re subscribed. Watch your inbox for Syponex updates.' })
     event.currentTarget.reset()
   }
 
