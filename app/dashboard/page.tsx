@@ -1,15 +1,16 @@
 import Link from 'next/link'
 import { ArrowRight, Gift, Plus } from 'lucide-react'
 import { DashboardHeading } from '@/components/dashboard/dashboard-shell'
-import { TransactionList } from '@/components/dashboard/transaction-list'
+import { WalletDeposits } from '@/components/dashboard/wallet-deposits'
 import { ServiceIcon } from '@/components/marketing/service-icon'
 import { buttonVariants } from '@/components/ui/button'
 import { serviceNav } from '@/config/navigation'
-import { accountBeneficiaries, accountTransactions, accountUser, accountWallet, monthlySpend } from '@/lib/mock/account'
-import { formatNaira } from '@/lib/format'
+import { accountBeneficiaries, accountUser, monthlySpend } from '@/lib/mock/account'
+import { formatKobo, getWallet } from '@/lib/wallet/server'
 import { cn } from '@/lib/utils'
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ signout?: string }> }) {
+  const wallet = await getWallet()
   const { signout } = await searchParams
   const max = Math.max(...monthlySpend.map((m) => m.amount))
 
@@ -22,14 +23,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <section aria-label="Wallet balance" className="flex flex-col justify-between gap-6 rounded-2xl bg-surface-inverse p-6 text-surface-inverse-foreground lg:col-span-2">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
-              <p className="text-sm text-surface-inverse-foreground/70">Wallet balance</p>
-              <p className="font-mono text-4xl font-semibold tracking-tight">{formatNaira(accountWallet.balance)}</p>
+              <p className="text-sm text-surface-inverse-foreground/70">Sandbox wallet balance</p>
+              <p className="font-mono text-4xl font-semibold tracking-tight">{wallet ? formatKobo(wallet.balanceKobo) : 'Unavailable'}</p>
             </div>
             <span className="rounded-full bg-brand-green/15 px-3 py-1 text-xs font-medium text-brand-green">{accountUser.tier}</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-surface-inverse-foreground/70">
-              Funding is currently unavailable.
+              Test transfers only.
             </p>
             <div className="flex gap-2">
               <Link href="/dashboard/wallet" className={buttonVariants({ size: 'lg' })}>
@@ -45,7 +46,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Gift className="size-4 text-primary" aria-hidden="true" /> Cashback earned
           </div>
-          <p className="font-mono text-3xl font-semibold">{formatNaira(accountWallet.cashback)}</p>
+          <p className="font-mono text-3xl font-semibold">₦0.00</p>
           <p className="text-xs text-muted-foreground">
             Share your code <span className="font-mono font-medium text-foreground">{accountUser.referralCode}</span> and earn on every friend’s first purchase.
           </p>
@@ -77,7 +78,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               View all <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <TransactionList items={accountTransactions.slice(0, 5)} />
+          {wallet ? <WalletDeposits deposits={wallet.deposits.slice(0, 5)} /> : <p className="mt-3 text-sm text-muted-foreground">Wallet activity is temporarily unavailable.</p>}
         </section>
         <div className="flex flex-col gap-4">
           <section aria-labelledby="spend" className="flex flex-col gap-5 rounded-2xl border bg-card p-6">

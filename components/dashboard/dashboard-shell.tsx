@@ -118,7 +118,7 @@ export function DashboardShell({ children, profile }: { children: React.ReactNod
           </div>
         </header>
         <main id="main" className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-          <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">Wallet balances, purchases and transaction history are in demo mode.</p>
+          <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">Wallet funding is in sandbox mode. Service purchases and spending charts are demos.</p>
           {children}
         </main>
       </div>
