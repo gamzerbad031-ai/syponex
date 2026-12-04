@@ -1,8 +1,19 @@
 # Syponex sandbox wallet
 
-One signed-in user has one sandbox wallet. Monnify and PalmPay can each supply bank accounts linked to that wallet. The balance is calculated from deposits in integer kobo. The database rejects duplicate transaction references from the same provider and prevents a deposit from being linked to another user's funding account.
+One signed-in user has one sandbox wallet. Paystack, Monnify and PalmPay can each supply bank accounts linked to that wallet. The balance is calculated from deposits in integer kobo. The database rejects duplicate transaction references from the same provider and prevents a deposit from being linked to another user's funding account.
 
-The wallet, funding accounts and ledger are sandbox tables. The application does not yet provision accounts or ingest webhooks. The wallet opens at ₦0.00 and creates its database row on the user's first wallet or dashboard visit.
+The wallet, funding accounts and ledger are sandbox tables. The application provisions Paystack test accounts when configured. Webhook crediting and the Monnify and PalmPay integrations are pending. The wallet opens at ₦0.00 and creates its database row on the user's first wallet or dashboard visit.
+
+## Paystack sandbox
+
+In Vercel set these variables as **Secrets** for **Preview** only, then redeploy:
+
+- `PAYSTACK_SECRET_KEY` — the Paystack test secret key starting with `sk_test_`.
+- `SUPABASE_SECRET_KEY` — the server-only secret key from the same sandbox Supabase project as `NEXT_PUBLIC_SUPABASE_URL`. It is required to save the provider-issued account while RLS prevents ordinary users from inserting funding accounts.
+
+Use a dedicated merchant sandbox and a test Syponex profile with a Nigerian phone number. Open **Wallet → Create Paystack test account**. Verify the result is labelled as a test account and persists on reload. No production key is accepted by the provisioning code. Automatic crediting requires a future verified webhook endpoint.
+
+[Paystack Dedicated Virtual Accounts](https://paystack.com/docs/payments/dedicated-virtual-accounts/)
 
 ## Monnify
 
