@@ -10,7 +10,7 @@ export default function ForgotPasswordPage() {
     <div className="flex flex-col gap-8">
       <AuthHeading
         title="Forgot your password?"
-        description="Enter the email or phone number on your account and we’ll send you a code to reset it."
+        description="Enter the email address on your account and we’ll send you a code to reset it."
       />
       <ForgotPasswordForm />
       <p className="text-center text-sm text-muted-foreground">

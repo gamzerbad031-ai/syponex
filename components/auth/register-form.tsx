@@ -3,31 +3,14 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
-import { z } from 'zod'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox, Field, FormAlert, PasswordField } from '@/components/forms/field'
-import { isValidNigerianPhone } from '@/lib/format'
+import { register } from '@/lib/auth/actions'
+import { registerSchema } from '@/lib/auth/validation'
 import { cn } from '@/lib/utils'
 
-const schema = z
-  .object({
-    firstName: z.string().trim().min(2, 'Enter your first name'),
-    lastName: z.string().trim().min(2, 'Enter your last name'),
-    email: z.email('Enter a valid email address'),
-    phone: z.string().refine(isValidNigerianPhone, 'Enter a valid Nigerian phone number'),
-    password: z
-      .string()
-      .min(8, 'Use at least 8 characters')
-      .regex(/[A-Z]/, 'Add an uppercase letter')
-      .regex(/[0-9]/, 'Add a number'),
-    confirm: z.string(),
-    referral: z.string().optional(),
-    terms: z.literal('on', { error: 'You need to accept the terms to continue' }),
-  })
-  .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'Passwords do not match' })
-
-type Key = 'firstName' | 'lastName' | 'email' | 'phone' | 'password' | 'confirm' | 'terms'
+type Key = 'firstName' | 'lastName' | 'email' | 'phone' | 'password' | 'confirm' | 'referral' | 'terms'
 type Errors = Partial<Record<Key, string>>
 
 function strength(password: string) {
@@ -48,10 +31,13 @@ export function RegisterForm() {
   const [password, setPassword] = useState('')
   const score = strength(password)
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const [error, setError] = useState('')
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setError('')
     const data = Object.fromEntries(new FormData(event.currentTarget))
-    const result = schema.safeParse(data)
+    const result = registerSchema.safeParse(data)
     if (!result.success) {
       const next: Errors = {}
       for (const issue of result.error.issues) next[issue.path[0] as Key] ??= issue.message
@@ -60,12 +46,20 @@ export function RegisterForm() {
     }
     setErrors({})
     setPending(true)
-    const email = encodeURIComponent(result.data.email)
-    setTimeout(() => router.push(`/verify?email=${email}`), 700)
+    try {
+      const result = await register(data)
+      if (result.error) setError(result.error)
+      else router.push('/verify')
+    } catch {
+      setError('Registration is temporarily unavailable. Please try again.')
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      {error && <FormAlert>{error}</FormAlert>}
       {Object.keys(errors).length > 1 && <FormAlert>Please fix the highlighted fields.</FormAlert>}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="First name" name="firstName" autoComplete="given-name" error={errors.firstName} />
@@ -80,7 +74,7 @@ export function RegisterForm() {
         autoComplete="tel"
         placeholder="0803 000 0000"
         error={errors.phone}
-        hint="We’ll send a verification code to this number."
+        hint="We’ll send your verification code by email."
       />
       <div className="flex flex-col gap-2">
         <PasswordField
@@ -104,7 +98,7 @@ export function RegisterForm() {
         </div>
       </div>
       <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" error={errors.confirm} />
-      <Field label="Referral code (optional)" name="referral" autoComplete="off" placeholder="e.g. SYP-AB12" />
+      <Field label="Referral code (optional)" name="referral" autoComplete="off" placeholder="e.g. SYP-AB12" error={errors.referral} />
       <div className="flex flex-col gap-1.5">
         <Checkbox
           name="terms"

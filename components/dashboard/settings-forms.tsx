@@ -1,9 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
-import { Field, FormAlert, PasswordField } from '@/components/forms/field'
-import { accountUser } from '@/lib/mock/account'
+import { Field, FormAlert } from '@/components/forms/field'
+import type { AccountProfile } from '@/lib/auth/profile'
 import { cn } from '@/lib/utils'
 
 function Card({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
@@ -52,33 +53,24 @@ function useSaved() {
   }
 }
 
-export function SettingsForms() {
-  const profile = useSaved()
-  const password = useSaved()
+export function SettingsForms({ profile }: { profile: AccountProfile }) {
   const pin = useSaved()
 
   return (
     <div className="flex flex-col gap-6">
       <Card title="Profile" description="Your name and contact details.">
-        <form onSubmit={profile.onSubmit} className="flex flex-col gap-5">
-          {profile.saved && <FormAlert tone="success">Profile updated.</FormAlert>}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="First name" defaultValue={accountUser.firstName} autoComplete="given-name" />
-            <Field label="Last name" defaultValue={accountUser.lastName} autoComplete="family-name" />
-          </div>
-          <Field label="Email" type="email" defaultValue={accountUser.email} autoComplete="email" />
-          <Field label="Phone number" type="tel" defaultValue={accountUser.phone} autoComplete="tel" />
-          <Button type="submit" className="w-fit">Save changes</Button>
-        </form>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="First name" value={profile.firstName} readOnly />
+          <Field label="Last name" value={profile.lastName} readOnly />
+        </div>
+        <Field label="Email" type="email" value={profile.email} readOnly />
+        <Field label="Phone number" type="tel" value={profile.phone} readOnly />
       </Card>
 
-      <Card title="Password" description="Use a strong password you don’t use anywhere else.">
-        <form onSubmit={password.onSubmit} className="flex flex-col gap-5">
-          {password.saved && <FormAlert tone="success">Password changed.</FormAlert>}
-          <PasswordField label="Current password" autoComplete="current-password" />
-          <PasswordField label="New password" autoComplete="new-password" />
-          <Button type="submit" className="w-fit">Update password</Button>
-        </form>
+      <Card title="Password" description="Reset your password using a code sent to your verified email.">
+        <Link href="/forgot-password" className="w-fit text-sm font-medium text-primary hover:underline">
+          Reset password
+        </Link>
       </Card>
 
       <Card title="Transaction PIN" description="Your 4-digit PIN confirms every payment.">

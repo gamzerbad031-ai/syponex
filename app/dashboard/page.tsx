@@ -9,11 +9,13 @@ import { accountBeneficiaries, accountTransactions, accountUser, accountWallet, 
 import { formatNaira } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-export default function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ signout?: string }> }) {
+  const { signout } = await searchParams
   const max = Math.max(...monthlySpend.map((m) => m.amount))
 
   return (
     <>
+      {signout === 'failed' && <p role="alert" className="text-sm text-destructive">Sign-out failed. Please try again.</p>}
       <DashboardHeading title="Overview" description="Your wallet, recent activity and quick actions." />
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -27,7 +29,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-surface-inverse-foreground/70">
-              {accountWallet.bankName} · <span className="font-mono">{accountWallet.accountNumber}</span>
+              Funding is currently unavailable.
             </p>
             <div className="flex gap-2">
               <Link href="/dashboard/wallet" className={buttonVariants({ size: 'lg' })}>
