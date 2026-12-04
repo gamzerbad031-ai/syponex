@@ -12,7 +12,8 @@ const passwordField = z.string()
 const passwordFields = { password: passwordField, confirm: z.string() }
 const matches = ({ password, confirm }: { password: string; confirm: string }) => password === confirm
 const matchError = { path: ['confirm'], message: 'Passwords do not match' }
-const code = z.string().trim().regex(/^\d{6}$/, 'Enter the six-digit code from your email')
+export const otpPattern = '[0-9]{6,10}'
+const code = z.string().trim().regex(new RegExp(`^${otpPattern}$`), 'Enter the full code from your email')
 
 export const loginSchema = z.object({ email: emailField, password: z.string().min(1, 'Enter your password').max(72) })
 export const registerSchema = z.object({
@@ -25,5 +26,5 @@ export const registerSchema = z.object({
   terms: z.literal('on', { error: 'You need to accept the terms to continue' }),
 }).refine(matches, matchError)
 
-export const verificationSchema = z.object({ email: emailField, code })
-export const resetSchema = z.object({ ...passwordFields, email: emailField, code }).refine(matches, matchError)
+export const verificationSchema = z.object({ code })
+export const resetSchema = z.object({ ...passwordFields, code }).refine(matches, matchError)

@@ -5,8 +5,8 @@ import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Field, FormAlert, PasswordField } from '@/components/forms/field'
-import { requestPasswordReset, resetPassword } from '@/lib/auth/actions'
-import { resetSchema } from '@/lib/auth/validation'
+import { requestPasswordReset, resendPasswordReset, resetPassword } from '@/lib/auth/actions'
+import { otpPattern, resetSchema } from '@/lib/auth/validation'
 
 export function ForgotPasswordForm() {
   const router = useRouter()
@@ -41,6 +41,7 @@ export function ForgotPasswordForm() {
 export function ResetPasswordForm() {
   const router = useRouter()
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [pending, setPending] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -54,6 +55,7 @@ export function ResetPasswordForm() {
 
     setPending(true)
     setError('')
+    setNotice('')
     try {
       const result = await resetPassword(form)
       if (result.error) setError(result.error)
@@ -68,15 +70,31 @@ export function ResetPasswordForm() {
     }
   }
 
+  async function resend() {
+    setPending(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await resendPasswordReset()
+      if (result.error) setError(result.error)
+      else setNotice('If an account exists, a new reset code will arrive by email.')
+    } catch {
+      setError('We couldn’t resend your code. Please try again.')
+    } finally {
+      setPending(false)
+    }
+  }
+
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       {error && <FormAlert>{error}</FormAlert>}
-      <Field label="Email address" name="email" type="email" autoComplete="email" required />
-      <Field label="Reset code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required />
+      {notice && <FormAlert tone="success">{notice}</FormAlert>}
+      <Field label="Reset code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern={otpPattern} required />
       <PasswordField label="New password" name="password" autoComplete="new-password" required hint="At least 8 characters, including an uppercase letter and a number." />
       <PasswordField label="Confirm new password" name="confirm" autoComplete="new-password" required />
       <Button type="submit" size="xl" disabled={pending}>{pending ? 'Updating password…' : 'Update password'}</Button>
-      <Link href="/forgot-password" className="text-center text-sm font-medium text-primary hover:underline">Request a new code</Link>
+      <Button type="button" variant="outline" disabled={pending} onClick={resend}>Resend code</Button>
+      <Link href="/forgot-password" className="text-center text-sm font-medium text-primary hover:underline">Use a different email address</Link>
     </form>
   )
 }

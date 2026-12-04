@@ -5,10 +5,10 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, FormAlert } from '@/components/forms/field'
 import { resendVerification, verifyEmail } from '@/lib/auth/actions'
+import { otpPattern } from '@/lib/auth/validation'
 
 export function OtpForm() {
   const router = useRouter()
-  const [email, setEmail] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -38,7 +38,7 @@ export function OtpForm() {
     setError('')
     setNotice('')
     try {
-      const result = await resendVerification(email)
+      const result = await resendVerification()
       if (result.error) setError(result.error)
       else setNotice('If verification is pending, a new code will arrive by email.')
     } catch {
@@ -52,8 +52,7 @@ export function OtpForm() {
     <form onSubmit={submit} className="flex flex-col gap-5">
       {error && <FormAlert>{error}</FormAlert>}
       {notice && <FormAlert tone="success">{notice}</FormAlert>}
-      <Field label="Email address" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-      <Field label="Verification code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required />
+      <Field label="Verification code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern={otpPattern} required />
       <Button type="submit" size="xl" disabled={pending}>Verify email</Button>
       <Button type="button" variant="outline" disabled={pending} onClick={resend}>Resend code</Button>
     </form>

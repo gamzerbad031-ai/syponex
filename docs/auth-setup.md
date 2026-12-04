@@ -14,7 +14,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 In Supabase Authentication:
 
 1. Enable the Email provider and **Confirm email**. Set the minimum password length to at least eight characters and require an uppercase letter and a digit if using the app's password rules.
-2. In **Email Templates**, edit **Confirm signup** and **Reset password** to show the one-time code using `{{ .Token }}`. Remove the default confirmation link from both templates. For example, use `<p>Your Syponex code is <strong>{{ .Token }}</strong>.</p>`. Keep the email OTP length at six digits.
+2. In **Email Templates**, edit **Confirm signup** and **Reset password** to show the one-time code using `{{ .Token }}`. Remove the default confirmation link from both templates. For example, use `<p>Your Syponex code is <strong>{{ .Token }}</strong>.</p>`. The app accepts the full code at any supported Supabase email OTP length (6 to 10 digits).
 3. For public email delivery, configure custom SMTP. Supabase's built-in SMTP can deliver only to authorized Supabase project team addresses.
 4. Set the Site URL to the relevant Syponex environment. OTPs are typed into the app, so no callback route is required for these flows.
 
