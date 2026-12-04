@@ -1,3 +1,4 @@
+import { walletMode } from '@/lib/wallet/paystack-config'
 import Link from 'next/link'
 import { ArrowRight, Gift, Plus } from 'lucide-react'
 import { DashboardHeading } from '@/components/dashboard/dashboard-shell'
@@ -10,6 +11,7 @@ import { formatKobo, getWallet } from '@/lib/wallet/server'
 import { cn } from '@/lib/utils'
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ signout?: string }> }) {
+  const live = walletMode() === 'live'
   const wallet = await getWallet()
   const { signout } = await searchParams
   const max = Math.max(...monthlySpend.map((m) => m.amount))
@@ -23,14 +25,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <section aria-label="Wallet balance" className="flex flex-col justify-between gap-6 rounded-2xl bg-surface-inverse p-6 text-surface-inverse-foreground lg:col-span-2">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
-              <p className="text-sm text-surface-inverse-foreground/70">Sandbox wallet balance</p>
+              <p className="text-sm text-surface-inverse-foreground/70">{live ? 'Wallet balance' : 'Sandbox wallet balance'}</p>
               <p className="font-mono text-4xl font-semibold tracking-tight">{wallet ? formatKobo(wallet.balanceKobo) : 'Unavailable'}</p>
             </div>
             <span className="rounded-full bg-brand-green/15 px-3 py-1 text-xs font-medium text-brand-green">{accountUser.tier}</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-surface-inverse-foreground/70">
-              Test transfers only.
+              {live ? 'Bank transfer funding' : 'Test transfers only.'}
             </p>
             <div className="flex gap-2">
               <Link href="/dashboard/wallet" className={buttonVariants({ size: 'lg' })}>

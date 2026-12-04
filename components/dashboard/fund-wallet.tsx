@@ -1,15 +1,17 @@
-import { PaystackTestAccount } from './paystack-test-account'
+import { PaystackAccount } from './paystack-account'
+import { paystackSettings, walletMode } from '@/lib/wallet/paystack-config'
 import type { FundingAccount } from '@/lib/wallet/server'
 
 export function FundWallet({ accounts }: { accounts: FundingAccount[] }) {
-  const paystackEnabled = process.env.VERCEL_ENV !== 'production' &&
-    process.env.PAYSTACK_SECRET_KEY?.startsWith('sk_test_') && Boolean(process.env.SUPABASE_SECRET_KEY)
+  const live = walletMode() === 'live'
+  const paystackEnabled = Boolean(paystackSettings() && process.env.SUPABASE_SECRET_KEY &&
+    (!live || process.env.PAYSTACK_LIVE_DVA_ENABLED === 'true'))
 
   return (
     <section aria-labelledby="fund" className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
       <h2 id="fund" className="font-heading text-lg font-semibold">Bank transfer accounts</h2>
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Sandbox only. These account numbers are for simulated transfers. Automatic wallet crediting is pending.
+        {live ? 'Transfer to your assigned bank account to fund your wallet.' : 'Sandbox only. These account numbers are for simulated transfers.'}
       </p>
       {accounts.length > 0 && (
         <ul className="grid gap-3">
@@ -24,8 +26,8 @@ export function FundWallet({ accounts }: { accounts: FundingAccount[] }) {
       )}
       {!accounts.some(({ provider }) => provider === 'paystack') && (
         paystackEnabled
-          ? <PaystackTestAccount />
-          : <p className="text-sm text-muted-foreground">Paystack test account creation is currently unavailable.</p>
+          ? <PaystackAccount live={live} />
+          : <p className="text-sm text-muted-foreground">Paystack account creation is currently unavailable.</p>
       )}
     </section>
   )

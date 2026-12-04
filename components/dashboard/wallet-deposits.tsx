@@ -6,7 +6,7 @@ const dateFormat = new Intl.DateTimeFormat('en-NG', {
 const providers: Record<string, string> = { paystack: 'Paystack', monnify: 'Monnify', palmpay: 'PalmPay' }
 
 export function WalletDeposits({ deposits }: { deposits: WalletDeposit[] }) {
-  if (!deposits.length) return <p className="mt-3 text-sm text-muted-foreground">No sandbox transfers yet.</p>
+  if (!deposits.length) return <p className="mt-3 text-sm text-muted-foreground">No wallet transfers yet.</p>
 
   return (
     <ul className="mt-3 divide-y">

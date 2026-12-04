@@ -31,4 +31,4 @@ export async function proxy(request: NextRequest) {
   return redirect
 }
 
-export const config = { matcher: '/dashboard/:path*' }
+export const config = { matcher: ['/dashboard/:path*', '/admin/:path*'] }
