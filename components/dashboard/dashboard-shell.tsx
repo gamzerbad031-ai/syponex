@@ -6,7 +6,8 @@ import { useState } from 'react'
 import { History, LayoutGrid, LogOut, Menu, Settings, ShoppingBag, Wallet, X } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/brand-logo'
 import { ThemeToggle } from '@/components/layouts/theme-toggle'
-import { accountUser } from '@/lib/mock/account'
+import { logout } from '@/lib/auth/actions'
+import type { AccountProfile } from '@/lib/auth/profile'
 import { cn } from '@/lib/utils'
 
 const nav = [
@@ -44,27 +45,29 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-function UserCard() {
+function UserCard({ profile }: { profile: AccountProfile }) {
   return (
     <div className="flex items-center gap-3 rounded-lg border bg-background p-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-        {accountUser.firstName[0]}
-        {accountUser.lastName[0]}
+        {profile.firstName[0]}
+        {profile.lastName[0]}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">
-          {accountUser.firstName} {accountUser.lastName}
+          {profile.firstName} {profile.lastName}
         </span>
-        <span className="truncate text-xs text-muted-foreground">{accountUser.tier} account</span>
+        <span className="truncate text-xs text-muted-foreground">{profile.email}</span>
       </span>
-      <Link href="/login" aria-label="Sign out" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-        <LogOut className="size-4" aria-hidden="true" />
-      </Link>
+      <form action={logout}>
+        <button type="submit" aria-label="Sign out" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+          <LogOut className="size-4" aria-hidden="true" />
+        </button>
+      </form>
     </div>
   )
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({ children, profile }: { children: React.ReactNode; profile: AccountProfile }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -76,7 +79,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Dashboard" className="flex-1">
           <NavLinks />
         </nav>
-        <UserCard />
+        <UserCard profile={profile} />
       </aside>
 
       {open && (
@@ -92,7 +95,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <nav aria-label="Dashboard" className="flex-1">
               <NavLinks onNavigate={() => setOpen(false)} />
             </nav>
-            <UserCard />
+            <UserCard profile={profile} />
           </div>
         </div>
       )}
@@ -104,7 +107,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Menu className="size-5" aria-hidden="true" />
             </button>
             <p className="text-sm text-muted-foreground">
-              Good day, <span className="font-medium text-foreground">{accountUser.firstName}</span>
+              Good day, <span className="font-medium text-foreground">{profile.firstName}</span>
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -115,6 +118,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main id="main" className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+          <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">Wallet funding is in sandbox mode. Service purchases and spending charts are demos.</p>
           {children}
         </main>
       </div>

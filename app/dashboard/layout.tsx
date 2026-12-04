@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { requireProfile } from '@/lib/auth/profile'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 
 export const metadata: Metadata = {
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return <DashboardShell>{children}</DashboardShell>
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const profile = await requireProfile()
+  return <DashboardShell profile={profile}>{children}</DashboardShell>
 }
