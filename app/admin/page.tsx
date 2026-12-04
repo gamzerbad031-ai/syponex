@@ -1,69 +1,110 @@
-import { StaffAccess } from './access-form'
-import { headers } from 'next/headers'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
+import { ArrowDownLeft, Landmark, Search, ShieldCheck, Wallet } from 'lucide-react'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { authClient } from '@/lib/auth/server'
-import { walletAdminClient } from '@/lib/wallet/paystack-config'
-import { formatKobo } from '@/lib/wallet/server'
+import { formatKobo, type WalletDeposit } from '@/lib/wallet/server'
+import { StaffAccess } from './access-form'
 
-export const metadata: Metadata = { title: 'Admin | Syponex', robots: { index: false } }
+export const metadata: Metadata = { title: 'Staff operations', robots: { index: false } }
+
+type Overview = {
+  wallets: number
+  accounts: number
+  volume: string
+  deposits: (WalletDeposit & { user_id: string })[]
+}
+
+const lagosTime = new Intl.DateTimeFormat('en-NG', {
+  timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+})
+
+function AccessPanel({ mode }: { mode: 'login' | 'enrol' | 'verify' }) {
+  const title = { login: 'Staff sign-in', enrol: 'Set up your authenticator', verify: 'Verify your sign-in' }[mode]
+  return <main className="grid min-h-svh place-items-center bg-[#eff5f2] px-5 text-[#102c28]">
+    <section className="w-full max-w-md overflow-hidden rounded-3xl border border-[#cdded5] bg-white shadow-xl shadow-emerald-950/5">
+      <header className="flex items-center justify-between bg-[#102e29] px-8 py-7 text-emerald-100">
+        <BrandLogo variant="dark" href={null} /><ShieldCheck size={23} aria-label="Secure staff access" />
+      </header>
+      <div className="grid gap-6 p-8">
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <StaffAccess mode={mode} />
+        {mode !== 'login' && <StaffAccess mode="logout" />}
+      </div>
+    </section>
+  </main>
+}
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
   if ((await headers()).get('host') !== 'admin.syponex.com.ng') notFound()
-  const input = (await searchParams).reference
-  const reference = typeof input === 'string' ? input.trim().slice(0, 200) : ''
   const client = await authClient({ readOnly: true })
   if (!client) notFound()
   const { data: { user } } = await client.auth.getUser()
-  if (!user) return <main className="mx-auto grid max-w-md gap-6 p-8"><h1 className="text-2xl font-bold">Syponex staff sign-in</h1><StaffAccess mode="login" /></main>
-  if (user?.app_metadata.role !== 'super_admin' || !user.email_confirmed_at) notFound()
-  const { data } = await client.auth.getClaims()
-  if (data?.claims.aal !== 'aal2') {
+  if (!user) return <AccessPanel mode="login" />
+  if (user.app_metadata.role !== 'super_admin' || !user.email_confirmed_at) notFound()
+  const { data: claims } = await client.auth.getClaims()
+  if (claims?.claims.aal !== 'aal2') {
     const { data: factors } = await client.auth.mfa.listFactors()
-    return <main className="mx-auto max-w-4xl p-8"><h1 className="text-2xl font-bold">Admin verification required</h1><StaffAccess mode={factors?.totp.length ? "verify" : "enrol"} /><StaffAccess mode="logout" /></main>
+    return <AccessPanel mode={factors?.totp.length ? 'verify' : 'enrol'} />
   }
 
-  const admin = walletAdminClient()
-  if (!admin) return <main className="p-8">Live wallet information is temporarily unavailable.</main>
+  const input = (await searchParams).reference
+  const reference = typeof input === 'string' ? input.trim().slice(0, 200) : ''
+  const { data, error } = await client.rpc('staff_wallet_overview', { deposit_reference: reference || null })
+  const overview: Overview | null = error ? null : data
+  if (error) console.error('Staff wallet overview query failed', error.code)
+  const metrics = [
+    { label: 'Confirmed funding', value: overview && formatKobo(overview.volume), icon: ArrowDownLeft },
+    { label: 'Live wallets', value: overview?.wallets.toLocaleString('en-NG'), icon: Wallet },
+    { label: 'Assigned bank accounts', value: overview?.accounts.toLocaleString('en-NG'), icon: Landmark },
+  ]
 
-  const depositQuery = admin.from('live_wallet_deposits')
-    .select('id,user_id,provider_transaction_reference,amount_kobo,created_at')
-  if (reference) depositQuery.eq('provider_transaction_reference', reference)
-  const [wallets, accounts, deposits] = await Promise.all([
-    admin.from('live_wallets').select('*', { count: 'exact', head: true }),
-    admin.from('live_funding_accounts').select('*', { count: 'exact', head: true }),
-    depositQuery
-      .order('created_at', { ascending: false }).limit(25),
-  ])
-  const failed = wallets.error || accounts.error || deposits.error
-
-  return (
-    <main className="mx-auto grid w-full max-w-5xl gap-6 p-6 sm:p-8">
-      <header className="flex items-center justify-between"><h1 className="text-3xl font-bold">Wallet operations</h1><StaffAccess mode="logout" /></header>
-      <form action="/" className="flex flex-wrap items-end gap-3"><label>Paystack reference<input name="reference" defaultValue={reference} maxLength={200} className="mt-1 block rounded-md border p-2" /></label><button className="rounded-md border px-4 py-2">Find deposit</button>{reference && <a href="/">Clear</a>}</form>
-      {failed ? <p role="alert">Live wallet information is temporarily unavailable.</p> : (
-        <>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border bg-card p-4"><dt>Live wallets</dt><dd className="text-2xl font-semibold">{wallets.count}</dd></div>
-            <div className="rounded-xl border bg-card p-4"><dt>Assigned bank accounts</dt><dd className="text-2xl font-semibold">{accounts.count}</dd></div>
-          </dl>
-          <section className="overflow-x-auto rounded-xl border bg-card p-4">
-            <h2 className="mb-4 text-lg font-semibold">{reference ? 'Deposit search' : 'Recent confirmed deposits'}</h2>
-            {deposits.data?.length ? (
-              <table className="w-full text-left text-sm">
-                <thead><tr><th scope="col" className="px-2">Reference</th><th scope="col" className="px-2">User ID</th><th scope="col" className="px-2">Amount</th></tr></thead>
-                <tbody>{deposits.data.map((deposit) => (
-                  <tr key={deposit.id} className="border-t">
-                    <td className="p-2 font-mono">{deposit.provider_transaction_reference}</td>
-                    <td className="p-2 font-mono">{deposit.user_id}</td>
-                    <td className="p-2">{formatKobo(deposit.amount_kobo)}</td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            ) : <p>{reference ? 'No confirmed deposit matches this reference.' : 'No confirmed live deposits yet.'}</p>}
-          </section>
-        </>
-      )}
-    </main>
-  )
+  return <main className="min-h-svh bg-[#f4f7f5] text-[#122e28]">
+    <header className="border-b border-[#d7e1da] bg-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-10">
+        <div className="flex items-center gap-4"><BrandLogo variant="light" /><span className="border-l border-[#d7e1da] pl-4 text-sm font-medium">Staff portal</span></div>
+        <StaffAccess mode="logout" />
+      </div>
+    </header>
+    <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 sm:py-12 lg:px-10">
+      <section className="overflow-hidden rounded-3xl bg-[#10362d] p-6 text-white sm:p-9">
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Wallet operations</h1>
+          <span className="inline-flex items-center gap-2 text-sm text-emerald-100"><ShieldCheck size={17} />Super admin</span>
+        </div>
+        <dl className="grid gap-5 border-t border-white/20 pt-6 sm:grid-cols-[1.35fr_1fr_1fr]">
+          {metrics.map(({ label, value, icon: Icon }) => <div key={label}>
+            <dt className="flex items-center gap-2 text-sm text-emerald-100"><Icon size={16} />{label}</dt>
+            <dd className="mt-2 break-words text-3xl font-medium tracking-tight tabular-nums">{value ?? '—'}</dd>
+          </div>)}
+        </dl>
+      </section>
+      <section className="overflow-hidden rounded-2xl border border-[#d7e1da] bg-white">
+        <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#d7e1da] p-5 sm:p-7">
+          <div><h2 className="text-xl font-semibold">{reference ? 'Deposit search results' : 'Recent deposits'}</h2>
+            <p className="mt-1 text-sm text-[#54675e]">{reference ? 'Exact Paystack reference match' : 'Latest 25 confirmed transfers'}</p></div>
+          <form action="/" className="flex max-w-full flex-wrap items-center gap-2">
+            <label className="flex min-w-0 items-center gap-2 rounded-lg border border-[#b8cabe] px-3 focus-within:ring-2 focus-within:ring-emerald-700">
+              <Search size={16} /><input aria-label="Paystack reference" name="reference" defaultValue={reference} maxLength={200} placeholder="Paystack reference" className="w-40 py-2 text-sm outline-none" />
+            </label>
+            <button className="rounded-lg bg-[#126341] px-4 py-2 text-sm font-semibold text-white">Search</button>
+            {reference && <a href="/" className="text-sm underline">Clear</a>}
+          </form>
+        </div>
+        {!overview ? <div role="alert" className="p-7">Wallet records could not be loaded. <a className="underline" href={reference ? '/?reference=' + encodeURIComponent(reference) : '/'}>Retry</a></div> :
+          overview.deposits.length ? <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left text-sm">
+            <thead className="bg-[#edf3ef] text-[#455f50]"><tr>{['Paystack reference','Wallet owner ID','Date (WAT)','Amount'].map(label => <th key={label} className="px-5 py-3 font-medium last:text-right">{label}</th>)}</tr></thead>
+            <tbody>{overview.deposits.map(d => <tr key={d.id} className="border-t border-[#e3eae5]">
+              <td className="px-5 py-4 font-mono">{d.provider_transaction_reference}</td><td className="px-5 py-4 font-mono">{d.user_id}</td>
+              <td className="px-5 py-4">{lagosTime.format(new Date(d.created_at))}</td><td className="px-5 py-4 text-right font-semibold tabular-nums">{formatKobo(d.amount_kobo)}</td>
+            </tr>)}</tbody>
+          </table></div> : <div className="grid justify-items-center gap-3 px-5 py-14 text-center">
+            <span className="rounded-2xl bg-[#e6f2eb] p-3 text-emerald-800"><ArrowDownLeft size={24} /></span>
+            <p className="font-semibold">{reference ? 'No matching deposit' : 'No confirmed deposits yet'}</p>
+            <p className="max-w-sm text-sm text-[#54675e]">{reference ? 'Check the full Paystack reference and search again.' : 'Incoming transfers appear here once Paystack confirms them and Syponex credits the wallet.'}</p>
+          </div>}
+      </section>
+    </div>
+  </main>
 }
