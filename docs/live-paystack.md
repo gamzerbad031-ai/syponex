@@ -32,11 +32,11 @@ events in provider delivery logs while reconciliation tools are being built.
 This release covers inbound bank transfers. Purchases, withdrawals, reversals,
 fee accounting and manual adjustments require further ledger work.
 
-## Admin
+## Staff portal
 
-`/admin` is the first read-only wallet dashboard. It requires a server-managed
-Supabase `app_metadata.role` of `super_admin` and an MFA-verified session
-(`aal2`). Customers cannot assign their own role. This change does not assign
-any admin role or add MFA enrolment and challenge screens. Set up the admin
-identity and MFA flow before using the dashboard. User search, reconciliation
-actions and audit trails are follow-up work.
+Add admin.syponex.com.ng to the same Vercel Production project and configure the
+DNS record shown by Vercel. The root of that host serves the staff login.
+The customer site's /admin path returns 404. Designate a confirmed staff user
+through trusted Supabase app metadata (role: super_admin). Staff sign in on the
+admin host and enrol or challenge an authenticator before reading live data.
+The portal supports exact Paystack reference lookup and recent confirmed deposits.
