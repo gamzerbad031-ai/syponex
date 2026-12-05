@@ -24,7 +24,7 @@ function strength(password: string) {
 
 const strengthLabel = ['Too short', 'Weak', 'Fair', 'Good', 'Strong']
 
-export function RegisterForm() {
+export function RegisterForm({ referral = '' }: { referral?:string }) {
   const router = useRouter()
   const [errors, setErrors] = useState<Errors>({})
   const [pending, setPending] = useState(false)
@@ -98,7 +98,7 @@ export function RegisterForm() {
         </div>
       </div>
       <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" error={errors.confirm} />
-      <Field label="Referral code (optional)" name="referral" autoComplete="off" placeholder="e.g. SYP-AB12" error={errors.referral} />
+      <Field label="Referral code (optional)" name="referral" defaultValue={referral} autoComplete="off" placeholder="e.g. SYP-AB12" error={errors.referral} />
       <div className="flex flex-col gap-1.5">
         <Checkbox
           name="terms"

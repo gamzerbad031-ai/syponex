@@ -1,3 +1,4 @@
+import { MemberOperations } from './member-operations'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -36,7 +37,7 @@ function AccessPanel({ mode }: { mode: 'login' | 'enrol' | 'verify' }) {
   </main>
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ reference?: string; view?:string; q?:string; page?:string; notice?:string }> }) {
   if ((await headers()).get('host') !== 'admin.syponex.com.ng') notFound()
   const client = await authClient({ readOnly: true })
   if (!client) notFound()
@@ -49,7 +50,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return <AccessPanel mode={factors?.totp.length ? 'verify' : 'enrol'} />
   }
 
-  const input = (await searchParams).reference
+  const params = await searchParams
+  if (params.view === 'members') return <MemberOperations query={String(params.q ?? '').slice(0,160)} page={Math.max(0,parseInt(params.page ?? '0')||0)} notice={params.notice} />
+  const input = params.reference
   const reference = typeof input === 'string' ? input.trim().slice(0, 200) : ''
   const { data, error } = await client.rpc('staff_wallet_overview', { deposit_reference: reference || null })
   const overview: Overview | null = error ? null : data
@@ -64,7 +67,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <header className="border-b border-[#d7e1da] bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-10">
         <div className="flex items-center gap-4"><BrandLogo variant="light" /><span className="border-l border-[#d7e1da] pl-4 text-sm font-medium">Staff portal</span></div>
-        <StaffAccess mode="logout" />
+        <div className="flex items-center gap-4"><a href="/?view=members" className="font-semibold text-emerald-800">Member operations</a><StaffAccess mode="logout" /></div>
       </div>
     </header>
     <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 sm:py-12 lg:px-10">

@@ -14,6 +14,11 @@ export async function register(input: unknown) {
   if (!client) return { error: unavailable }
 
   const { email, password, firstName, lastName, phone, referral } = result.data
+  if (referral) {
+    const check = await client.rpc('valid_referral', { candidate: referral })
+    if (check.error) return { error: 'Referral verification is unavailable. Please try again.' }
+    if (!check.data) return { error: 'That referral code was not found. Check it or leave it blank.' }
+  }
   const digits = phone.replace(/\D/g, '')
   const normalizedPhone = digits.startsWith('234') ? `+${digits}` : `+234${digits.slice(1)}`
   const { data, error } = await client.auth.signUp({

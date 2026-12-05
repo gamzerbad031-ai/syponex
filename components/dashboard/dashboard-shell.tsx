@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { History, LayoutGrid, LogOut, Menu, Settings, ShoppingBag, Wallet, X } from 'lucide-react'
+import { History, Users, LayoutGrid, LogOut, Menu, Settings, ShoppingBag, Wallet, X } from 'lucide-react'
 import { BrandLogo } from '@/components/brand/brand-logo'
 import { ThemeToggle } from '@/components/layouts/theme-toggle'
 import { logout } from '@/lib/auth/actions'
@@ -15,6 +15,7 @@ const nav = [
   { href: '/dashboard/buy', label: 'Buy services', icon: ShoppingBag },
   { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
   { href: '/dashboard/transactions', label: 'Transactions', icon: History },
+  { href: '/dashboard/account', label: 'Account centre', icon: Users },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ]
 
@@ -118,7 +119,7 @@ export function DashboardShell({ children, profile }: { children: React.ReactNod
           </div>
         </header>
         <main id="main" className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-          <p className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">Service purchases and spending charts are demos.</p>
+          
           {children}
         </main>
       </div>
