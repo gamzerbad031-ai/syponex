@@ -1,3 +1,4 @@
+import { reconcileAssignment } from '@/lib/wallet/assignment'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { paystackSettings, requestPaystack, walletAdminClient, walletMode } from '@/lib/wallet/paystack-config'
@@ -57,6 +58,18 @@ export async function POST(request: Request) {
 
   try {
     const payload = JSON.parse(raw.toString('utf8'))
+    const successEvents=['dedicatedaccount.assign.success','assigndedicatedaccount.success']
+    const failedEvents=['customeridentification.failed','dedicatedaccount.assign.failed','assigndedicatedaccount.failed']
+    if(successEvents.includes(payload.event) || failedEvents.includes(payload.event)) {
+      const code=payload.data?.customer?.customer_code ?? payload.data?.customer_code
+      if(typeof code!=='string' || !/^CUS_[a-zA-Z0-9]+$/.test(code)) return new Response(null,{status:422})
+      if(successEvents.includes(payload.event)) {
+        const linked=await reconcileAssignment(code)
+        return new Response(null,{status:linked?200:503})
+      }
+      const failed=await db.from('live_account_requests').update({status:'retry'}).eq('customer_code',code).eq('status','pending')
+      return new Response(null,{status:failed.error?503:200})
+    }
     if (payload.event !== 'charge.success' || payload.data?.authorization?.channel !== 'dedicated_nuban') {
       return new Response(null, { status: 200 })
     }

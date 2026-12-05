@@ -3,10 +3,13 @@
 Production uses the live wallet tables. Preview and local development keep using
 the sandbox. Account creation requires a verified Syponex email and the full
 name and Nigerian phone saved in the profile. Paystack controls account
-eligibility. This release uses Paystack's multi-step issue-account API and
-does not collect BVN, NIN or bank identity details. If Paystack requires an
-identity validation step for this merchant or customer, complete the
-provider-approved workflow before enabling live account issuance.
+eligibility. Customers consent on the wallet page. Live issuance uses Paystack's asynchronous
+assignment endpoint. Set PAYSTACK_DVA_IDENTITY_MODE to bank_validation if the
+merchant category requires BVN and bank verification. Use basic only where
+Paystack confirms that profile details suffice. Raw BVN and identity bank
+account inputs are passed to Paystack and are never persisted by this flow.
+Assignment events and customer-initiated checks fetch the account from Paystack
+before linking it to its original wallet. Pending requests are not resubmitted.
 
 ## Production setup
 
@@ -16,7 +19,7 @@ provider-approved workflow before enabling live account issuance.
    Confirm `NEXT_PUBLIC_SUPABASE_URL` and the publishable key point to that project.
 3. Set `PAYSTACK_LIVE_BANK_SLUG` to a live provider slug enabled for this merchant.
 4. Deploy with account issuance disabled. In the live Paystack dashboard set
-   the webhook to `https://syponex.com.ng/api/paystack/webhook`.
+   the webhook to `https://www.syponex.com.ng/api/paystack/webhook`.
    If using Paystack's timestamped signing header, also configure
    `PAYSTACK_WEBHOOK_SECRET` with the live signing secret. Without it this
    endpoint accepts the legacy HMAC header signed with the live API key.
