@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PageHero } from '@/components/marketing/page-hero'
-import { PricingTable } from '@/components/marketing/pricing-table'
+import { PublishedRates } from '@/components/marketing/published-rates'
 import { CheckList, Section } from '@/components/marketing/content-blocks'
 import { FinalCta, SectionHeading } from '@/components/marketing/landing-sections'
 import { buttonVariants } from '@/components/ui/button'
@@ -22,8 +22,8 @@ const tiers = [
   },
   {
     name: 'Reseller',
-    price: 'Up to 8% off',
-    note: 'Based on monthly volume',
+    price: 'Agent plan',
+    note: 'Apply in your account centre',
     features: ['Tiered discounts on data & airtime', 'Bulk purchase uploads', 'Profit reports', 'Priority support line'],
     cta: { href: '/resellers', label: 'Become a reseller' },
     featured: true,
@@ -46,8 +46,8 @@ export default function PricingPage() {
         description="Compare every data bundle by network, validity and value per gigabyte. No hidden charges at checkout."
       />
       <Section>
-        <SectionHeading eyebrow="Data plans" title="Compare bundles across networks" />
-        <PricingTable />
+        <SectionHeading eyebrow="Data plans" title="Published retail rates" />
+        <PublishedRates />
       </Section>
       <Section muted>
         <SectionHeading eyebrow="Account tiers" title="Better rates as you grow" />

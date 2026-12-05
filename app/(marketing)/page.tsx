@@ -2,7 +2,6 @@ import { Hero } from '@/components/marketing/hero'
 import { Faq, faqs } from '@/components/marketing/faq'
 import {
   AudienceSection,
-  DataPricePreview,
   FinalCta,
   HowItWorks,
   NetworkStrip,
@@ -27,7 +26,6 @@ export default function HomePage() {
       <Hero />
       <NetworkStrip />
       <ServicesGrid />
-      <DataPricePreview />
       <HowItWorks />
       <AudienceSection />
       <SecuritySection />

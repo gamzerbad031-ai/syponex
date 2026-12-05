@@ -1,3 +1,4 @@
+import { PublishedRates } from '@/components/marketing/published-rates'
 import { walletMode } from '@/lib/wallet/paystack-config'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -16,6 +17,7 @@ export default async function BuyPage({ searchParams }: { searchParams: Promise<
       <p className="text-sm text-muted-foreground">Airtime, data and bill payments will be available here once the supplier connection is active.</p>
       <Link href="/dashboard/account" className="font-semibold text-primary">Contact support</Link>
     </section>
+    <PublishedRates />
   </>
   const { service } = await searchParams
   return (
