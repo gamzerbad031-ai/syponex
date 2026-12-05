@@ -22,6 +22,7 @@ const accountSchema = z.object({
 })
 
 export async function createPaystackAccount(): Promise<{ error?: string }> {
+  if (walletMode()==='live') return {error:'Use the live funding form to request an account.'}
   const profile = await requireProfile()
   const wallet = await getWallet()
   if (!wallet) return { error: 'Your wallet is temporarily unavailable.' }
