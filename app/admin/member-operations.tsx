@@ -3,7 +3,7 @@ import { reviewMemberRequest, updateTerms } from '@/lib/platform/actions'
 
 interface MemberRecord { id:string; email:string; code:string; phone:string; invitations:number }
 interface MemberRequest { id:string; email:string; category:string; status:string; details:string; response:string|null }
-interface Review { id:number; reviewer:string; outcome:string; request_id:string }
+interface Review { id:number; reviewer:string; outcome:string; request_id:string|null }
 interface Operations { customers:MemberRecord[]; requests:MemberRequest[]; history:Review[] }
 const panel='grid gap-4 rounded-2xl border bg-white p-6'
 export async function MemberOperations({ query='', page=0, notice }: { query?:string; page?:number; notice?:string }) {
@@ -35,7 +35,7 @@ export async function MemberOperations({ query='', page=0, notice }: { query?:st
         ].map(([name,label,value])=><label key={name} className="grid gap-1">{label} (₦)<input required min={name==='minimum_spend'?1:0} type="number" name={name} defaultValue={value} className="rounded-lg border p-2"/></label>)}</div>
         <label className="grid gap-1">Customer dashboard announcement<textarea name="announcement" maxLength={500} defaultValue={terms.announcement} className="rounded-lg border p-2"/></label>
         <button className="w-fit rounded-lg bg-[#126341] px-4 py-2 text-white">Publish settings</button></form>}
-      <section className={panel}><h2 className="text-xl font-semibold">Recent staff decisions</h2>{!data.history.length && <p>No reviews recorded.</p>}{data.history.map(h=><p key={h.id}>{h.reviewer} · {h.outcome} · <a href={'/?view=members&q='+h.request_id} className="underline">{h.request_id}</a></p>)}</section>
+      <section className={panel}><h2 className="text-xl font-semibold">Recent staff decisions</h2>{!data.history.length && <p>No reviews recorded.</p>}{data.history.map(h=><p key={h.id}>{h.reviewer} · {h.outcome} · {h.request_id && <a href={'/?view=members&q='+h.request_id} className="underline">{h.request_id}</a>}</p>)}</section>
     </>}
   </div></main>
 }

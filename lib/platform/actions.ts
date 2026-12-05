@@ -35,3 +35,15 @@ export async function updateTerms(form: FormData) {
   })
   redirect('/?view=members&notice=' + (result && !result.error ? 'updated' : 'failed'))
 }
+
+export async function saveRate(form: FormData) {
+  if ((await headers()).get('host') !== 'admin.syponex.com.ng') redirect('/')
+  const kobo = (key:string) => Math.round(Number(form.get(key)) * 100)
+  const client = await authClient()
+  const result = await client?.rpc('save_rate_card', {
+    product: form.get('sku'), group_name: form.get('category'), title: form.get('label'),
+    cost:kobo('cost'), retail:kobo('retail'), agent:kobo('agent'), merchant:kobo('merchant'),
+    enabled:form.has('published'), show_public:form.has('public_price'),
+  })
+  redirect('/?view=rates&notice=' + (result && !result.error ? 'saved' : 'failed'))
+}
