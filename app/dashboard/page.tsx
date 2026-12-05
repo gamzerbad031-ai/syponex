@@ -6,7 +6,7 @@ import { WalletDeposits } from '@/components/dashboard/wallet-deposits'
 import { ServiceIcon } from '@/components/marketing/service-icon'
 import { buttonVariants } from '@/components/ui/button'
 import { serviceNav } from '@/config/navigation'
-import { accountBeneficiaries, accountUser, monthlySpend } from '@/lib/mock/account'
+import { authClient } from '@/lib/auth/server'
 import { formatKobo, getWallet } from '@/lib/wallet/server'
 import { cn } from '@/lib/utils'
 
@@ -14,13 +14,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const live = walletMode() === 'live'
   const wallet = await getWallet()
   const { signout } = await searchParams
-  const max = Math.max(...monthlySpend.map((m) => m.amount))
+  const client = await authClient({readOnly:true})
+  const member = (await client?.from('platform_members').select('code').single())?.data
+  const notice = (await client?.from('programme_terms').select('announcement').single())?.data?.announcement
 
   return (
     <>
       {signout === 'failed' && <p role="alert" className="text-sm text-destructive">Sign-out failed. Please try again.</p>}
       <DashboardHeading title="Overview" description="Your wallet, recent activity and quick actions." />
 
+      {notice && <p className="rounded-xl border bg-accent p-4">{notice}</p>}
       <div className="grid gap-4 lg:grid-cols-3">
         <section aria-label="Wallet balance" className="flex flex-col justify-between gap-6 rounded-2xl bg-surface-inverse p-6 text-surface-inverse-foreground lg:col-span-2">
           <div className="flex items-start justify-between gap-4">
@@ -28,7 +31,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <p className="text-sm text-surface-inverse-foreground/70">{live ? 'Wallet balance' : 'Sandbox wallet balance'}</p>
               <p className="font-mono text-4xl font-semibold tracking-tight">{wallet ? formatKobo(wallet.balanceKobo) : 'Unavailable'}</p>
             </div>
-            <span className="rounded-full bg-brand-green/15 px-3 py-1 text-xs font-medium text-brand-green">{accountUser.tier}</span>
+            <span className="rounded-full bg-brand-green/15 px-3 py-1 text-xs font-medium text-brand-green">Personal</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-surface-inverse-foreground/70">
@@ -44,13 +47,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         </section>
-        <section aria-label="Cashback" className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6">
+        <section aria-label="Referral programme" className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Gift className="size-4 text-primary" aria-hidden="true" /> Cashback earned
+            <Gift className="size-4 text-primary" aria-hidden="true" /> Referral programme
           </div>
-          <p className="font-mono text-3xl font-semibold">₦0.00</p>
+          <p className="break-all font-mono text-lg font-semibold">{member?.code ?? 'Code unavailable'}</p>
           <p className="text-xs text-muted-foreground">
-            Share your code <span className="font-mono font-medium text-foreground">{accountUser.referralCode}</span> and earn on every friend’s first purchase.
+            <Link href="/dashboard/account" className="font-semibold text-primary">View invitation link and referrals →</Link>
           </p>
         </section>
       </div>
@@ -82,33 +85,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
           {wallet ? <WalletDeposits deposits={wallet.deposits.slice(0, 5)} /> : <p className="mt-3 text-sm text-muted-foreground">Wallet activity is temporarily unavailable.</p>}
         </section>
-        <div className="flex flex-col gap-4">
-          <section aria-labelledby="spend" className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
-            <h2 id="spend" className="font-heading text-lg font-semibold">Monthly spend</h2>
-            <div className="flex h-36 items-end gap-3" role="img" aria-label="Spending over the last six months">
-              {monthlySpend.map((m, i) => (
-                <div key={m.month} className="flex flex-1 flex-col items-center gap-2">
-                  <div
-                    className={cn('w-full rounded-md', i === monthlySpend.length - 1 ? 'bg-primary' : 'bg-primary/25')}
-                    style={{ height: `${(m.amount / max) * 100}%` }}
-                  />
-                  <span className="text-xs text-muted-foreground">{m.month}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-          <section aria-labelledby="beneficiaries" className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
-            <h2 id="beneficiaries" className="font-heading text-lg font-semibold">Saved beneficiaries</h2>
-            <ul className="flex flex-col divide-y">
-              {accountBeneficiaries.map((b) => (
-                <li key={b.name} className="flex flex-col py-2.5">
-                  <span className="text-sm font-medium">{b.name}</span>
-                  <span className="text-xs text-muted-foreground">{b.detail}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
       </div>
     </>
   )
