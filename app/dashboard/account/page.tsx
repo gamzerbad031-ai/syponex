@@ -7,7 +7,7 @@ import { DashboardHeading } from '@/components/dashboard/dashboard-shell'
 const panel = 'grid content-start gap-4 rounded-2xl border bg-card p-6'
 const messages: Record<string,string> = { submitted:'Request received.', existing:'This request already exists. Check your request history.', failed:'We could not submit your request. Check the details and try again.' }
 
-export default async function MemberAccount({ searchParams }: { searchParams: Promise<{notice?:string}> }) {
+export default async function MemberAccount({ searchParams }: { searchParams: Promise<{notice?:string;order?:string}> }) {
   await requireProfile()
   const client = await authClient({ readOnly:true })
   if (!client) return <p>Account services are unavailable.</p>
@@ -17,7 +17,7 @@ export default async function MemberAccount({ searchParams }: { searchParams: Pr
     client.from('member_requests').select('id,category,details,status,response,quoted_fee,created_at').order('created_at',{ascending:false}).limit(50),
     client.from('programme_terms').select('*').single(),
   ])
-  const {notice} = await searchParams
+  const {notice,order} = await searchParams
   return <>
     <DashboardHeading title="Account centre" description="Invite customers, apply to sell on Syponex or contact support." />
     {notice && messages[notice] && <p role="status" className="rounded-xl border p-4">{messages[notice]}</p>}
@@ -29,7 +29,7 @@ export default async function MemberAccount({ searchParams }: { searchParams: Pr
       <form action={submitMemberRequest} className={panel}>
         <h2 className="text-xl font-semibold">New request</h2><input type="hidden" name="id" value={randomUUID()} />
         <label className="grid gap-1">Request type<select name="category" className="rounded-lg border bg-card p-2"><option>Support</option><option value="Agent">Agent application</option><option value="Merchant">Merchant application</option></select></label>
-        <label className="grid gap-1">Details<textarea name="details" required minLength={5} maxLength={1500} className="rounded-lg border p-3" placeholder="For support, include your transaction reference. For an application, describe your business." /></label>
+        <label className="grid gap-1">Details<textarea defaultValue={typeof order==="string" && /^[0-9a-f]{44}$/.test(order) ? "Airtime reference "+order+" · " : undefined} name="details" required minLength={5} maxLength={1500} className="rounded-lg border p-3" placeholder="For support, include your transaction reference. For an application, describe your business." /></label>
         {terms.data && <p className="text-sm">One-time upgrade fees after launch · Agent ₦{terms.data.agent_fee.toLocaleString()} · Merchant ₦{terms.data.merchant_fee.toLocaleString()}. Applying is free. Approval records your application decision; billing and selling benefits await activation.</p>}
         <small>Keep passwords, BVN and NIN out of this form.</small>
         <button className="w-fit rounded-lg bg-primary px-4 py-2 text-primary-foreground">Submit request</button>

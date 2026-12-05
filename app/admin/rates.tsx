@@ -4,7 +4,7 @@ type Rate = {sku:string;category:string;label:string;cost_kobo:number;retail_kob
 const input='block w-full rounded-lg border px-3 py-2'
 function RateForm({r}:{r?:Rate}) {
   return <form action={saveRate} className="grid gap-4 sm:grid-cols-2">
-    <label>Product code<input required readOnly={!!r} pattern="[a-z0-9_-]{2,64}" name="sku" defaultValue={r?.sku} className={input}/></label>
+    <label>Product code<input required readOnly={!!r} pattern="[a-z0-9_-]{2,64}" name="sku" defaultValue={r?.sku} className={input}/><small>For MTN airtime use mtn-airtime-500 for ₦500 face value, for example. Supported range ₦50–₦50,000.</small></label>
     <label>Product name<input required minLength={2} maxLength={100} name="label" defaultValue={r?.label} className={input}/></label>
     <label>Service<select name="category" defaultValue={r?.category} className={input}>{['data','airtime','electricity','cable-tv','education','internet'].map(s=><option key={s}>{s}</option>)}</select></label>
     {(['cost','retail','agent','merchant'] as const).map(k=><label key={k} className="capitalize">{k} (₦)<input name={k} required type="number" step="0.01" min="0" defaultValue={r?r[`${k}_kobo`]/100:undefined} className={input}/></label>)}
